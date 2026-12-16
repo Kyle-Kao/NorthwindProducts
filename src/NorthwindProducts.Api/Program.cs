@@ -35,8 +35,12 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
+    // 產生 OpenAPI 規格文件：/openapi/v1.json
     app.MapOpenApi();
 }
+
+// 提供 wwwroot 資料夾裡的靜態檔案（Swagger 頁面、之後的前端頁面）
+app.UseStaticFiles();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
