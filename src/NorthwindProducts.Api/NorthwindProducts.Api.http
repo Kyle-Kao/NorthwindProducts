@@ -1,6 +1,72 @@
 @NorthwindProducts.Api_HostAddress = http://localhost:5233
 
-GET {{NorthwindProducts.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. 商品列表（第 1 頁，每頁 5 筆）
+GET {{NorthwindProducts.Api_HostAddress}}/api/products?page=1&pageSize=5
 
-###
+### 2. 依分類和關鍵字篩選
+GET {{NorthwindProducts.Api_HostAddress}}/api/products?categoryId=2&keyword=chef
+
+### 3. 包含已下架的商品
+GET {{NorthwindProducts.Api_HostAddress}}/api/products?includeDiscontinued=true
+
+### 4. 單一商品
+GET {{NorthwindProducts.Api_HostAddress}}/api/products/1
+
+### 5. 找不到的商品 → 404
+GET {{NorthwindProducts.Api_HostAddress}}/api/products/999
+
+### 6. 新增商品 → 201
+POST {{NorthwindProducts.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "Taiwan Oolong Tea",
+  "categoryId": 1,
+  "quantityPerUnit": "20 bags",
+  "unitPrice": 15.5,
+  "unitsInStock": 100
+}
+
+### 7. 新增：資料格式錯誤 → 400（[ApiController] 自動驗證）
+POST {{NorthwindProducts.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "",
+  "categoryId": 1,
+  "unitPrice": -1,
+  "unitsInStock": -5
+}
+
+### 8. 新增：分類不存在 → 400（Service 的商業規則）
+POST {{NorthwindProducts.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "Test Product",
+  "categoryId": 99,
+  "unitPrice": 10,
+  "unitsInStock": 1
+}
+
+### 9. 修改商品 → 204
+PUT {{NorthwindProducts.Api_HostAddress}}/api/products/1
+Content-Type: application/json
+
+{
+  "productName": "Chai Tea",
+  "categoryId": 1,
+  "quantityPerUnit": "10 boxes x 20 bags",
+  "unitPrice": 20,
+  "unitsInStock": 50,
+  "discontinued": false
+}
+
+### 10. 下架商品 → 204
+DELETE {{NorthwindProducts.Api_HostAddress}}/api/products/2
+
+### 11. 下架不存在的商品 → 404
+DELETE {{NorthwindProducts.Api_HostAddress}}/api/products/999
+
+### 12. 分類列表
+GET {{NorthwindProducts.Api_HostAddress}}/api/categories

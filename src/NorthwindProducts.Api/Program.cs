@@ -1,11 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using NorthwindProducts.Api.Data;
+using NorthwindProducts.Api.Infrastructure;
+using NorthwindProducts.Api.Repositories;
+using NorthwindProducts.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ===== 註冊服務（依賴注入） =====
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Scoped：每個 HTTP 請求一份，和 DbContext 的生命週期一致
+builder.Services.AddScoped<IProductRepository, EfProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -19,7 +29,10 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 }
 
-// Configure the HTTP request pipeline.
+// ===== 請求管線（middleware，順序很重要） =====
+// 例外處理放最前面，才能接住後面所有環節的錯誤
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
